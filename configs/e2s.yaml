@@ -1,0 +1,20 @@
+authority: EXPERIMENT_PROTOCOL_V1.md section 5 E2-S
+activation: DEC-004
+extension: EXT-001
+phase: optional
+analysis_status: exploratory
+training: reuse_original_E2_models_without_refitting
+models: [dummy, lr, dt, rf, xgb]
+training_seed: 42
+held_out_devices: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+test_population: all_eligible_rows_under_original_E0_rules
+threshold: 0.5
+threshold_comparison: greater_or_equal
+batch_rows: 50000
+shared_probability_atol: 1.0e-12
+shared_predictions_must_match: true
+pilot_device: 1
+pilot_wall_limit_seconds: 900
+total_wall_limit_seconds: 3600
+peak_rss_fraction_stop: 0.8
+reporting: descriptive_per_device_and_median_sensitivity_no_new_hypothesis_tests

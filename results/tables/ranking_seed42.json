@@ -1,0 +1,40 @@
+{
+  "models": [
+    "lr",
+    "dt",
+    "rf",
+    "xgb"
+  ],
+  "random_medians": [
+    0.9991782702974162,
+    0.9998333333333334,
+    0.9999166666660879,
+    1.0
+  ],
+  "lodo_medians": [
+    0.9987306649281209,
+    0.999866666666074,
+    0.9999249987499375,
+    0.9998999999989999
+  ],
+  "random_ranks": [
+    4.0,
+    3.0,
+    2.0,
+    1.0
+  ],
+  "lodo_ranks": [
+    4.0,
+    3.0,
+    1.0,
+    2.0
+  ],
+  "kendall_tau_b": 0.6666666666666669,
+  "strict_reversals": [
+    [
+      "rf",
+      "xgb"
+    ]
+  ],
+  "ties": "exact unrounded aggregate scores; no FPR/cost tie-break in RQ2"
+}

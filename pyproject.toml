@@ -1,0 +1,24 @@
+[project]
+name = "netsec-iot-botnet"
+version = "0.1.0"
+description = "Protocol-locked random versus device-disjoint N-BaIoT evaluation"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "numpy>=2.2,<3",
+  "pandas>=2.2,<3",
+  "pyarrow>=19,<24",
+  "scikit-learn>=1.6,<2",
+  "xgboost>=3,<4",
+  "scipy>=1.15,<2",
+  "matplotlib>=3.10,<4",
+  "seaborn>=0.13,<1",
+  "pyyaml>=6,<7",
+  "joblib>=1.4,<2",
+  "psutil>=7,<8",
+  "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+

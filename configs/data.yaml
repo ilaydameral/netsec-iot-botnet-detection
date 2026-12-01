@@ -1,0 +1,10 @@
+authority: EXPERIMENT_PROTOCOL_V1.md
+source_class_decision: DEC-003
+approval: internal-lock
+source_class: original_benign_or_family_plus_subtype
+seed: 42
+benign_cap_per_device: 30000
+attack_cap_per_available_subtype_per_device: 3000
+fallback_active: false
+feature_hash: canonical_float64_little_endian_sha256_signed_zero_normalized
+metadata_are_predictors: false

@@ -1,0 +1,25 @@
+authority: EXPERIMENT_PROTOCOL_V1.md
+clarifications: [DEC-001, DEC-002]
+positive_label: 1
+threshold: 0.5
+threshold_comparison: greater_or_equal
+bootstrap:
+  unit: device_paired_gap
+  statistic: median
+  method: percentile
+  resamples: 10000
+  seed: 42
+  quantile_method: linear
+wilcoxon:
+  alternative: two-sided
+  method: auto
+  zero_method: wilcox
+pr_auc: trapezoidal_precision_recall_curve
+recommendation_fpr: median_device_lodo_fpr
+ranking:
+  models: [lr, dt, rf, xgb]
+  aggregate: median_device_macro_f1
+  kendall: tau-b
+  ties: exact_unrounded_scores
+  reversals: strict_pairwise
+recommendation_cost_tie_aggregate: median_lodo_seconds_per_10000

@@ -1,0 +1,203 @@
+{
+  "dataset": "N-BaIoT",
+  "license": "CC BY 4.0",
+  "source_url": "https://archive.ics.uci.edu/dataset/442/detection+of+iot+botnet+attacks+n+baiot",
+  "citation": "Y. Meidan et al., N-BaIoT\u2014Network-Based Detection of IoT Botnet Attacks Using Deep Autoencoders, IEEE Pervasive Computing 17(3), 2018, 12\u201322. DOI 10.1109/MPRV.2018.03367731.",
+  "source_feature_file": "data/processed/benchmark-device-01.parquet",
+  "source_sha256": "a47bd5c225fabd038886e5cb53e45c2ed6561bd8feb9aa0319559138f90d0532",
+  "selection": "First 16 benign and first 16 botnet benchmark records of held-out device 1, preserved source order; demonstration, not a new benchmark.",
+  "records": [
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:0",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:1",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:2",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:4",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:6",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:8",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:9",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:11",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:13",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:15",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:16",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:19",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:20",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:21",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:25",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:benign:866083fd18f52b6ddde94e47b4d27925432bb83d5f547868f143d87c50354650:26",
+      "device_id": 1,
+      "source_class": "benign",
+      "binary_label": 0
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:2",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:37",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:40",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:48",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:66",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:86",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:107",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:123",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:164",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:165",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:167",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:177",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:184",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:220",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:229",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    },
+    {
+      "row_id": "1:gafgyt/combo:99755635b255c1b05f1605259dbbf3f77200fc284930be888d4c3423a95815d9:231",
+      "device_id": 1,
+      "source_class": "gafgyt/combo",
+      "binary_label": 1
+    }
+  ]
+}

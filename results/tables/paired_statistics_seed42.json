@@ -1,0 +1,157 @@
+{
+  "dummy": {
+    "paired_device_gaps": [
+      0.0,
+      -9.491265511057945e-06,
+      0.15000000000000002,
+      0.0,
+      0.0,
+      0.0,
+      0.15000000000000002,
+      0.0,
+      2.7652016407142543e-05
+    ],
+    "median_paired_gap": 0.0,
+    "ci95_percentile": [
+      0.0,
+      0.15000000000000002
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 42,
+    "effect_size_definition": "median paired macro-F1 difference",
+    "wilcoxon": {
+      "statistic": 1.0,
+      "pvalue": 0.25
+    },
+    "wilcoxon_requested_method": "auto",
+    "wilcoxon_zero_method": "wilcox",
+    "wilcoxon_alternative": "two-sided",
+    "zero_difference_count": 5,
+    "absolute_difference_ties": 5,
+    "warnings": []
+  },
+  "lr": {
+    "paired_device_gaps": [
+      -0.0002500004228940256,
+      0.00013729491225977775,
+      0.0006980899446549227,
+      0.009700988223009244,
+      0.0004000000982222751,
+      -6.666657516662955e-05,
+      0.00019995003748440876,
+      0.008100704508576362,
+      0.0004898878306939247
+    ],
+    "median_paired_gap": 0.0004000000982222751,
+    "ci95_percentile": [
+      -6.666657516662955e-05,
+      0.008100704508576362
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 42,
+    "effect_size_definition": "median paired macro-F1 difference",
+    "wilcoxon": {
+      "statistic": 5.0,
+      "pvalue": 0.0390625
+    },
+    "wilcoxon_requested_method": "auto",
+    "wilcoxon_zero_method": "wilcox",
+    "wilcoxon_alternative": "two-sided",
+    "zero_difference_count": 0,
+    "absolute_difference_ties": 0,
+    "warnings": []
+  },
+  "dt": {
+    "paired_device_gaps": [
+      1.666666804567285e-12,
+      -0.0001918288791005196,
+      -7.500291652073887e-05,
+      -3.333333274069261e-05,
+      0.0,
+      -8.33333333101205e-05,
+      0.0001250104192711543,
+      0.0007500011637743276,
+      0.00028950651718484544
+    ],
+    "median_paired_gap": 0.0,
+    "ci95_percentile": [
+      -8.33333333101205e-05,
+      0.00028950651718484544
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 42,
+    "effect_size_definition": "median paired macro-F1 difference",
+    "wilcoxon": {
+      "statistic": 15.0,
+      "pvalue": 0.7421875
+    },
+    "wilcoxon_requested_method": "auto",
+    "wilcoxon_zero_method": "wilcox",
+    "wilcoxon_alternative": "two-sided",
+    "zero_difference_count": 1,
+    "absolute_difference_ties": 0,
+    "warnings": []
+  },
+  "rf": {
+    "paired_device_gaps": [
+      -5.000000054167231e-05,
+      -2.740326832473272e-05,
+      -7.501041927115981e-05,
+      0.0009833341596072742,
+      -1.666666694910557e-05,
+      1.6666666671327768e-05,
+      7.500125006254521e-05,
+      0.007833825359976121,
+      0.00011134824026548529
+    ],
+    "median_paired_gap": 1.6666666671327768e-05,
+    "ci95_percentile": [
+      -5.000000054167231e-05,
+      0.0009833341596072742
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 42,
+    "effect_size_definition": "median paired macro-F1 difference",
+    "wilcoxon": {
+      "statistic": 15.0,
+      "pvalue": 0.42578125
+    },
+    "wilcoxon_requested_method": "auto",
+    "wilcoxon_zero_method": "wilcox",
+    "wilcoxon_alternative": "two-sided",
+    "zero_difference_count": 0,
+    "absolute_difference_ties": 0,
+    "warnings": []
+  },
+  "xgb": {
+    "paired_device_gaps": [
+      -6.666666724075565e-05,
+      -5.480044297656583e-05,
+      4.997500104075847e-05,
+      8.333333354171302e-05,
+      0.00010000000100007789,
+      5.000000001387228e-05,
+      0.00014999000199977797,
+      0.0014333362780430958,
+      0.00015589023862672136
+    ],
+    "median_paired_gap": 8.333333354171302e-05,
+    "ci95_percentile": [
+      -5.480044297656583e-05,
+      0.00015589023862672136
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 42,
+    "effect_size_definition": "median paired macro-F1 difference",
+    "wilcoxon": {
+      "statistic": 7.0,
+      "pvalue": 0.07421875
+    },
+    "wilcoxon_requested_method": "auto",
+    "wilcoxon_zero_method": "wilcox",
+    "wilcoxon_alternative": "two-sided",
+    "zero_difference_count": 0,
+    "absolute_difference_ties": 0,
+    "warnings": []
+  }
+}

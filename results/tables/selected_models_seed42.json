@@ -1,0 +1,93 @@
+{
+  "leading_models": [
+    "rf",
+    "xgb"
+  ],
+  "candidates_in_recommendation_order": [
+    {
+      "model": "rf",
+      "median_lodo_macro_f1": 0.9999249987499375,
+      "worst_device_macro_f1": 0.9920828413061118,
+      "median_lodo_fpr": 3.3333333333333335e-05,
+      "median_lodo_inference_seconds_per_10000": 0.051835082937031984
+    },
+    {
+      "model": "xgb",
+      "median_lodo_macro_f1": 0.9998999999989999,
+      "worst_device_macro_f1": 0.9985666637219569,
+      "median_lodo_fpr": 6.666666666666667e-05,
+      "median_lodo_inference_seconds_per_10000": 0.0035446248948574066
+    },
+    {
+      "model": "dt",
+      "median_lodo_macro_f1": 0.999866666666074,
+      "worst_device_macro_f1": 0.9988333321666655,
+      "median_lodo_fpr": 6.666666666666667e-05,
+      "median_lodo_inference_seconds_per_10000": 0.0007301250007003546
+    },
+    {
+      "model": "lr",
+      "median_lodo_macro_f1": 0.9987306649281209,
+      "worst_device_macro_f1": 0.9898823450379861,
+      "median_lodo_fpr": 0.001296621157806422,
+      "median_lodo_inference_seconds_per_10000": 0.0016676669474691153
+    }
+  ],
+  "complete_tie_within_selected_pair": false,
+  "authority": "EXPERIMENT_PROTOCOL_V1 section 9; DEC-002 including pre-result cost clarification",
+  "ranking_analysis_unchanged": "RQ2 uses F1-only exact ties, never recommendation tie-breakers",
+  "e0_audit_sha256": "d14a4f5b708d646c5b41bb44426e0edfca9295dff8d252e38e5c624afbdff7ae",
+  "initial_run_sha256": {
+    "results/run_metadata/CONFIRMATORY-E1-dt-s42.json": "c1510e1bf06dc7a0da53192ef8160b9ca77804d9e7ba81e4cbcaaf210510dd3a",
+    "results/run_metadata/CONFIRMATORY-E1-dummy-s42.json": "7db894344d4cc05b1f2e61c501b65a2df0510ca096172a18500c66a009e17d55",
+    "results/run_metadata/CONFIRMATORY-E1-lr-s42.json": "edfe2c421e1a068a5095c7b45631fe52b5221165774d6224905a2ea71bb6f2fc",
+    "results/run_metadata/CONFIRMATORY-E1-rf-s42.json": "8f23f3044896b9fda7e6b7d8b79ca8f030c78e859baa804e79ef5d0646a05de5",
+    "results/run_metadata/CONFIRMATORY-E1-xgb-s42.json": "ba820d6a53347ac2e945555ef452b36e8163c888416b8a873ee03aca3eb72099",
+    "results/run_metadata/CONFIRMATORY-E2-d1-dt-s42.json": "09ba2c5c661e4de06edeaea5540ebe732ffa6c0dc1d947ff4ffb45ca36f484a3",
+    "results/run_metadata/CONFIRMATORY-E2-d1-dummy-s42.json": "5aab9538bd6b0fb8a113f31dc3747d1f7aa34e71ecf296e70998dfe311e0027f",
+    "results/run_metadata/CONFIRMATORY-E2-d1-lr-s42.json": "714b085dadaec2bcaaab53b80fa89df3bf61f800481d576a6c1136de6c36ac59",
+    "results/run_metadata/CONFIRMATORY-E2-d1-rf-s42.json": "cc6d509b001794499fe388a355e0b735ab36bd565240d9cada25e1c60837154c",
+    "results/run_metadata/CONFIRMATORY-E2-d1-xgb-s42.json": "3250b8166e09f4befdfd32a9e876c2467ca273985275ca4a90e52bdfbf7ab45d",
+    "results/run_metadata/CONFIRMATORY-E2-d2-dt-s42.json": "9d100c6762928fadf2179dcba9710da06b4141b4062f90cba5648dc769d0a188",
+    "results/run_metadata/CONFIRMATORY-E2-d2-dummy-s42.json": "2074c160c8cca7bfa30362a7d1093ea9e39c5f8e3de6dabdfec9b1ac786516a4",
+    "results/run_metadata/CONFIRMATORY-E2-d2-lr-s42.json": "0954c0e9191dbae593ca26d99c37fa31236cf609438bf4b4891bcbddd7af28ab",
+    "results/run_metadata/CONFIRMATORY-E2-d2-rf-s42.json": "17292ae1f2e0b1e1ab8167540f31570af913bc11fbfdd7d48c0720590d9a7e3e",
+    "results/run_metadata/CONFIRMATORY-E2-d2-xgb-s42.json": "b4713504f425b62e8bd6a9c7002c4936ad4ce98f542af6f19a2d4bb16ed15354",
+    "results/run_metadata/CONFIRMATORY-E2-d3-dt-s42.json": "7dd550b7c9fa9e083a2a0f51a1615a9b88c603f04d7b3c2bddac3d70931b4344",
+    "results/run_metadata/CONFIRMATORY-E2-d3-dummy-s42.json": "0200ea7997f0ee9ac3b333206ff0505e3fe7035c3a73b7ce384257d59ae02ab6",
+    "results/run_metadata/CONFIRMATORY-E2-d3-lr-s42.json": "aff4b3bce4270a048bb213be5447719dcacff85e1bc1aef09c30a0080749c31b",
+    "results/run_metadata/CONFIRMATORY-E2-d3-rf-s42.json": "c75efa9615da3f790d90e2a6b86f109cd96e268197223294885cfe01efd4cc5a",
+    "results/run_metadata/CONFIRMATORY-E2-d3-xgb-s42.json": "713fd48599b2049459e7b7b7de1eafb82d09deb9ae4336b556314b15d0fb30da",
+    "results/run_metadata/CONFIRMATORY-E2-d4-dt-s42.json": "62c0dfa3ca61b05ff0b7be2e65574abe7764f06efc342dbdb0e0b6c152a28011",
+    "results/run_metadata/CONFIRMATORY-E2-d4-dummy-s42.json": "67f7277d8da565bc8b52b42f842927dd7a3ccc4d2c694725388cbdb33b23fe1e",
+    "results/run_metadata/CONFIRMATORY-E2-d4-lr-s42.json": "3720fe01d1b6687b87a104573f6a47e85ca70b4bbd7403548919f61f76b70a54",
+    "results/run_metadata/CONFIRMATORY-E2-d4-rf-s42.json": "bfa440f6fb9e22dcdb94ea3865f8aeaa448d8eb588c4dce09b09b6172a5263c9",
+    "results/run_metadata/CONFIRMATORY-E2-d4-xgb-s42.json": "669710db40c4e28fcc93bf650f8b047dd409710c087c02c19802ed94e411d8f3",
+    "results/run_metadata/CONFIRMATORY-E2-d5-dt-s42.json": "437e234b34deaa0f7a3dda5fbed83e19bba820ed4a87051c12489afc78e73a03",
+    "results/run_metadata/CONFIRMATORY-E2-d5-dummy-s42.json": "233867544ea15eb005b5512818042422166e5f910530cae6ce6bdc02fced503c",
+    "results/run_metadata/CONFIRMATORY-E2-d5-lr-s42.json": "737f9165d74fa90d1cad38b82237c2dea231990dd06e94f15fb3ffc4e663997d",
+    "results/run_metadata/CONFIRMATORY-E2-d5-rf-s42.json": "d9746f8c5bc1913355cfa4140e8377dac26797dfb4b312c2737d90a0d3aae131",
+    "results/run_metadata/CONFIRMATORY-E2-d5-xgb-s42.json": "8fcaa51e6f19c654b833c3df5c11c4ea1d93ea269b8ea10d8f8b35ee7b77a5e9",
+    "results/run_metadata/CONFIRMATORY-E2-d6-dt-s42.json": "36899b3b217a074fb6fc246088f85c283354bf16ac1e93fab2c6a31ed7409cb8",
+    "results/run_metadata/CONFIRMATORY-E2-d6-dummy-s42.json": "4e8d70d0426b320288765db23b92236b7c294ad76912bc54c7b2c2bfcfbedb9b",
+    "results/run_metadata/CONFIRMATORY-E2-d6-lr-s42.json": "a5096b5993f17555f8d09320de7afa78ed05ec878edf20ffaf1dce2dd30a8373",
+    "results/run_metadata/CONFIRMATORY-E2-d6-rf-s42.json": "be3b94274a66b2d46be023881d5e6b0e691ddd97ed84379f0e506a02e286ee35",
+    "results/run_metadata/CONFIRMATORY-E2-d6-xgb-s42.json": "3c0375b5d70b1faba12f38b6907ecbaf352114881d71567b1867267656a0c688",
+    "results/run_metadata/CONFIRMATORY-E2-d7-dt-s42.json": "a143a475b5e2e25ccea73036b680a12d2f8560d4bad4fba334f4be2276853dac",
+    "results/run_metadata/CONFIRMATORY-E2-d7-dummy-s42.json": "96a16808798a4d31cd80efa0477d72b12d9617633bc0640c2bc682f24849dddb",
+    "results/run_metadata/CONFIRMATORY-E2-d7-lr-s42.json": "353fcf04a3e6c2239d537fbf687862d8ea1e3b28b5eae3e2f8b6591ace70874a",
+    "results/run_metadata/CONFIRMATORY-E2-d7-rf-s42.json": "7bd3dfdd12bf9ffff8341cec253b1c2ee7b6f8212e01864b73cfccb4f881cabb",
+    "results/run_metadata/CONFIRMATORY-E2-d7-xgb-s42.json": "17997578ddc6ae322eb816c2714cceed9d8db474ab76bebd0c85d084bf264367",
+    "results/run_metadata/CONFIRMATORY-E2-d8-dt-s42.json": "0fb865c4cc4ecf75fab031274bdb3479314e8e6596070eb20204fcd2d2a49e74",
+    "results/run_metadata/CONFIRMATORY-E2-d8-dummy-s42.json": "6d0bf43bc12f841ebe36777b39f218c9a8311ceabd296e9ee2b2840b8bd1524c",
+    "results/run_metadata/CONFIRMATORY-E2-d8-lr-s42.json": "a86d98d309594c4f0421365aa8ccdec3b1d91b965e9c7bfec82f3f43bf3f3fa7",
+    "results/run_metadata/CONFIRMATORY-E2-d8-rf-s42.json": "c189fef096d949aa291df2a97c1a3b567179cc9b106b5cbaeff739b092028d69",
+    "results/run_metadata/CONFIRMATORY-E2-d8-xgb-s42.json": "cbab91ec353158b7c1bbe7a258b830a7c77b9c8532426d247bfed8b62beecb4b",
+    "results/run_metadata/CONFIRMATORY-E2-d9-dt-s42.json": "4f63b67788ac8be5be94e36268d1c84e65ded8fd0f53277a3d36d10f139f0913",
+    "results/run_metadata/CONFIRMATORY-E2-d9-dummy-s42.json": "8f9c374cecfdda6ab37895a407af0b93e3b927bd1c0c9b2fbbd2a4f46b0c3d96",
+    "results/run_metadata/CONFIRMATORY-E2-d9-lr-s42.json": "18b39c1693d5c7bfe5b01771b01773a78f65778e0bc75e2a8f7316f4be1e2919",
+    "results/run_metadata/CONFIRMATORY-E2-d9-rf-s42.json": "7d82e469d4985d35fc977a0fe1a6c3a280ea8265ef3a583906ced945e492b568",
+    "results/run_metadata/CONFIRMATORY-E2-d9-xgb-s42.json": "83dbc88e5601659d1a8fcff272a96af7bd713b4cb1fb16cd1a82d07e7fd71f46"
+  },
+  "seed_42": "reused from initial pass; never counted twice"
+}

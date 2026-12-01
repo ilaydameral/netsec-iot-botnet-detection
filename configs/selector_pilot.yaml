@@ -1,0 +1,16 @@
+phase: optional
+analysis_status: exploratory
+decision: DEC-006
+training_devices: [3, 4, 5, 6, 7, 8, 9]
+validation_device: 2
+excluded_outer_device: 1
+source_per_device_class: 1000
+seed: 42
+mi_neighbors: 3
+subset_size: 20
+lambdas: [0.0, 0.5, 1.0]
+methods: [all115, utility_l0, utility_l05, utility_l1, pooled_mi, stability_only, random20]
+threshold: 0.5
+batch_rows: 50000
+wall_seconds: 1200
+peak_rss_fraction_stop: 0.8

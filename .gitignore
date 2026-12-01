@@ -1,0 +1,17 @@
+.venv/
+.venv-app/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store
+.obsidian/
+data/raw/
+data/processed/
+models/
+results/predictions/
+results/logs/
+results/runtime_cache/
+*.part
+*.sqlite*
+
