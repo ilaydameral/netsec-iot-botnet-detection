@@ -28,11 +28,15 @@ uv pip sync --python .venv-app/bin/python app/requirements.lock --require-hashes
 ## Walkthrough
 
 1. Open **Toplu tahmin**, keep **Örnek kayıtlar** and click **Tahminleri üret**.
-2. Inspect the results, download the prediction CSV and provenance receipt.
+2. Turn on **Örnek kayıtların gerçek etiketlerini göster** to compare predictions with the known labels for the bundled rows. The prediction CSV and provenance receipt can be downloaded from the same page.
 3. Switch to XGBoost and rerun; the prior result is cleared when model/input changes.
 4. Download the example CSV, switch to **CSV yükle**, and upload it.
 5. A file with a missing feature, an added label column, malformed rows or non-finite values is rejected before inference.
-6. Explore device-level errors and separate full-test/feature-selection analyses in **Deney sonuçları**. Read **Model kartı** before interpreting scores.
+6. Open **Cihaz 8 sonuçlarına geç** from **Genel bakış**. Compare the RF and XGBoost false positives, false positive rates and missed botnet records. **Kontrollü LODO** shows the main result. Switch to **Tüm uygun kayıtlar (keşifsel)** to see how those numbers change on the larger test set.
+7. Click **Matrisleri göster** to see both Device 8 matrices and the false-positive count difference. Choose **Satır yüzdesi** to see percentages calculated within each actual class. Changing the test scope refreshes the matrices and their interpretation.
+8. In **Ana karşılaştırma**, pick a device and model, then turn on **Karşılaştırma grafiğini göster**. Choose macro-F1, false-positive rate or botnet recall. The bars and the interpretation update from the selected E1/E2 results. Hover over a bar to see the metric and test size.
+9. **Ana karşılaştırma** also has the five-model table, both protocol matrices, the macro-F1 gap heatmap, bootstrap intervals and the repeated-run table. **Tam test duyarlılığı** shows the full-test summary and device-level false-positive rates.
+10. Use the information buttons beside the metrics to see how macro-F1, the bootstrap interval and the false-positive rate were calculated. The false-positive example follows the selected test scope.
 
 CSV: exactly the original 115 feature names, comma-separated UTF-8, no target/ID/provenance fields. Maximum 10,000 rows / 20 MB. Numerical schema validity does not establish that uploaded values come from a valid traffic extractor or the same distribution as N-BaIoT.
 

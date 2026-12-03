@@ -1,6 +1,7 @@
 from __future__ import annotations
 import hashlib
 import json
+import altair as alt
 import pandas as pd
 import streamlit as st
 from src.netsec.demonstrator import (ROOT,MAX_ROWS,MODEL_LABELS,DemoError,manifest,verified_json,verified_table,
@@ -28,6 +29,8 @@ def overview():
         with st.container(border=True):
             st.markdown('**Bu demo neyi gösteriyor?**')
             st.write('• Kayıtlı RF ve XGBoost modelleriyle tahmin\n\n• Cihazlara göre hata ve başarı ölçüleri\n\n• Veri şeması, model kaynağı ve sınırlılıklar')
+            if st.button('Cihaz 8 sonuçlarına geç',icon=':material/arrow_forward:'):
+                st.switch_page('pages/results.py')
     st.divider();st.subheader('Yüksek skor, tek başına yeterli değil')
     st.write('Ana karşılaştırma model skorlarının yanında yanlış alarmları, kaçırılan saldırıları ve cihazlar arasındaki farklılıkları da gösterir. '
              'Tam test kapsamına geçildiğinde bazı model sıralamaları değişir; bu farklar küçük olduğundan genel üstünlük olarak yorumlanmaz.')
@@ -93,6 +96,14 @@ def detection():
         receipt=st.session_state['prediction_receipt'];st.subheader('Tahmin sonuçları')
         c1,c2,c3=st.columns(3);c1.metric('Toplam kayıt',len(result));c2.metric('Normal tahmini',int((result.prediction==0).sum()));c3.metric('Botnet tahmini',int((result.prediction==1).sum()))
         view=result[['row_number','predicted_class','probability_botnet']].rename(columns={'row_number':'Satır','predicted_class':'Tahmin','probability_botnet':'Botnet model çıktısı'})
+        if mode == 'Örnek kayıtlar' and st.checkbox('Örnek kayıtların gerçek etiketlerini göster', key='show_example_labels'):
+            records = verified_json('app/assets/example_provenance.json', m)['records']
+            labels = pd.Series([row['binary_label'] for row in records], index=range(1, len(records) + 1))
+            actual = result['row_number'].map(labels)
+            view.insert(1, 'Veri kümesi etiketi', actual.map({0: 'benign', 1: 'botnet'}))
+            matches = int(actual.eq(result['prediction']).sum())
+            st.caption(f'{len(result)} örneğin {matches} tanesinde tahmin veri kümesi etiketiyle eşleşti. '
+                       'Bu sayı yalnızca seçilen örnekleri gösterir.')
         st.dataframe(view,hide_index=True,width='stretch',column_config={'Botnet model çıktısı':st.column_config.NumberColumn(format='%.6f')})
         st.caption(f'Çıktı kaynağı: {receipt["run_id"]} · Model doğrulaması: {receipt["model_sha256"][:12]}…')
         left,right=st.columns(2)
@@ -102,36 +113,210 @@ def detection():
                'Uygulama yüklenen CSV’yi proje klasörüne kaydetmez.')
 
 
+def show_confusion_matrix(row, *, as_percentage=False):
+    prediction_columns = ['Tahmin: Normal', 'Tahmin: Botnet']
+    matrix = pd.DataFrame({
+        'Gerçek sınıf': ['Normal', 'Botnet'],
+        'Tahmin: Normal': [int(row['tn']), int(row['fn'])],
+        'Tahmin: Botnet': [int(row['fp']), int(row['tp'])],
+    })
+    if as_percentage:
+        counts = matrix[prediction_columns]
+        totals = counts.sum(axis=1)
+        matrix[prediction_columns] = counts.div(totals.where(totals.ne(0)), axis=0)
+    colors = pd.DataFrame(
+        [['background-color: #e5eff8', 'background-color: #ffeadc'],
+         ['background-color: #ffeadc', 'background-color: #e5eff8']],
+        columns=prediction_columns,
+    )
+    styled = matrix.style.apply(lambda _: colors, axis=None)
+    if as_percentage:
+        styled = styled.format('{:.4%}', subset=prediction_columns, na_rep='—')
+    st.dataframe(styled, hide_index=True, width='stretch')
+
+
+def device_eight_case(device_metrics, full_test):
+    st.subheader('Cihaz 8 · Yanlış alarm karşılaştırması')
+    coverage = st.radio(
+        'Test kapsamı',
+        ['Kontrollü LODO', 'Tüm uygun kayıtlar (keşifsel)'],
+        horizontal=True,
+        key='device_eight_coverage',
+    )
+    if coverage == 'Kontrollü LODO':
+        case = device_metrics[(device_metrics.device_id == 8) & (device_metrics.protocol == 'E2')]
+    else:
+        case = full_test[full_test.device_id == 8].rename(columns={
+            'full_benign_n': 'benign_n',
+            'full_botnet_n': 'botnet_n',
+            'full_fp': 'fp',
+            'full_fn': 'fn',
+            'full_tn': 'tn',
+            'full_tp': 'tp',
+            'full_fpr': 'fpr',
+        })
+    models = case.set_index('model').loc[list(MODEL_LABELS)]
+    first = models.iloc[0]
+    st.caption(f'Test verisi · {int(first.benign_n):,} normal kayıt · {int(first.botnet_n):,} botnet kaydı')
+    for column, (model, row) in zip(st.columns(2), models.iterrows()):
+        with column:
+            st.metric(f'{MODEL_LABELS[model]} · Yanlış alarm', int(row.fp))
+            st.caption(f'Yanlış alarm oranı %{100 * row.fpr:.4f} · Kaçırılan botnet kaydı {int(row.fn):,}')
+    if coverage != 'Kontrollü LODO':
+        st.caption('Tam test, kontrollü test kayıtlarını da kapsar. Tahminler aynı kayıtlı modellerden gelir.')
+    with st.popover('Yanlış alarm oranı nasıl hesaplandı?', icon=':material/info:', key='metric-help-fpr'):
+        st.markdown('**Yanlış alarm**, normal bir kaydın botnet olarak tahmin edilmesidir. '
+                    'Yanlış alarm oranı (FPR), bu hataların testteki tüm normal kayıtlara oranıdır.')
+        st.markdown('**Bu kapsamdaki Random Forest örneği**')
+        st.write(f'{int(first.fp):,} yanlış alarm ÷ {int(first.benign_n):,} normal kayıt = %{100 * first.fpr:.4f}.')
+    visibility_key = 'device_eight_matrices_visible'
+    visible = st.session_state.get(visibility_key, False)
+    st.button('Matrisleri gizle' if visible else 'Matrisleri göster', key='device_eight_matrices',
+              on_click=st.session_state.__setitem__, args=(visibility_key, not visible))
+    if visible:
+        unit = st.radio('Hücre gösterimi', ['Adet', 'Satır yüzdesi'], horizontal=True,
+                        key='device_eight_matrix_unit')
+        st.caption('Satırlar gerçek sınıfı, sütunlar tahmini gösterir. Turuncu hücreler sınıflandırma hatalarıdır.')
+        if unit == 'Satır yüzdesi':
+            st.caption('Yüzdeler, her hücredeki kayıt sayısının kendi gerçek sınıfındaki toplam kayda bölünmesiyle hesaplanır.')
+        for column, (model, row) in zip(st.columns(2), models.iterrows()):
+            with column:
+                st.markdown(f'**{MODEL_LABELS[model]}**')
+                show_confusion_matrix(row, as_percentage=unit == 'Satır yüzdesi')
+        fp_gap = int(models['fp'].max() - models['fp'].min())
+        if fp_gap:
+            fewer_alarms = MODEL_LABELS[models['fp'].idxmin()]
+            st.markdown(f'**Matris yorumu** · Bu kapsamda {fewer_alarms} **{fp_gap:,} daha az yanlış alarm** üretti.')
+        else:
+            st.markdown('**Matris yorumu** · Bu kapsamda iki modelin yanlış alarm sayısı eşit.')
+
+
+def show_protocol_chart(by_protocol):
+    metrics = {'Macro-F1': 'macro_f1', 'Yanlış alarm oranı (FPR)': 'fpr',
+               'Botnet yakalama oranı': 'botnet_recall'}
+    label = st.selectbox('Grafik ölçütü', list(metrics), key='protocol_chart_metric')
+    metric = metrics[label]
+    test_labels = ['Rastgele test (E1)', 'Cihaz ayrık test (E2)']
+    values = by_protocol.loc[['E1', 'E2'], [metric, 'n']].rename(columns={metric: 'value'})
+    values['test'] = test_labels
+
+    is_rate = metric != 'macro_f1'
+    value_format = '.4%' if is_rate else '.6f'
+    scale = alt.Scale(zero=True) if metric == 'fpr' else alt.Scale(domain=[0, 1])
+    chart = alt.Chart(values).mark_bar(size=52).encode(
+        x=alt.X('test:N', title=None, sort=test_labels, axis=alt.Axis(labelAngle=0)),
+        y=alt.Y('value:Q', title=label, scale=scale, axis=alt.Axis(format='.2%' if is_rate else '.2f')),
+        color=alt.Color('test:N', scale=alt.Scale(domain=test_labels, range=['#2e9f92', '#254b6b']), legend=None),
+        tooltip=[alt.Tooltip('test:N', title='Test'), alt.Tooltip('value:Q', title=label, format=value_format),
+                 alt.Tooltip('n:Q', title='Test kaydı', format=',d')],
+    ).properties(height=230, description=f'{label} · Rastgele test ve cihaz ayrık test')
+    st.altair_chart(chart, width='stretch')
+
+    e1, e2 = values['value']
+    gap = round((e2 - e1) * (100 if is_rate else 1), 4 if is_rate else 6)
+    if gap:
+        magnitude = f'{abs(gap):.4f} yüzde puan' if is_rate else f'{abs(gap):.6f}'
+        direction = 'yüksek' if gap > 0 else 'düşük'
+        comparison = f'Cihaz ayrık testte değer **{magnitude} daha {direction}**.'
+    else:
+        comparison = 'Gösterilen hassasiyette iki değer eşit.'
+    st.markdown(f'**Grafik yorumu** · Rastgele test **{e1:{value_format}}**, cihaz ayrık test '
+                f'**{e2:{value_format}}**. {comparison}')
+
+
 def results():
     label('KAYITLI DENEY KANITLARI');st.title('Deney sonuçları');m=manifest()
     st.write('Görünüm kayıtlı sonuç dosyalarından okunur. Ana deneyler ve sonradan yapılan keşifsel incelemeler ayrı gösterilir.')
+    device_metrics = verified_table('results/tables/device_metrics_seed42.csv', m)
+    full_test = verified_table('results/tables/e2s/device_comparison.csv', m)
+    device_eight_case(device_metrics, full_test)
     core,full,exploratory=st.tabs(['Ana karşılaştırma','Tam test duyarlılığı','Keşifsel özellik seçimi'])
     with core:
         summary=verified_table('results/tables/protocol_summary_seed42.csv',m)
         learned=summary[summary.model!='dummy'];chart=learned.pivot(index='model',columns='protocol',values='median_macro_f1').rename(columns={'E1':'Rastgele','E2':'Cihaz ayrık'})
-        st.subheader('Cihaz medyanı macro-F1');st.bar_chart(chart,color=['#2e9f92','#254b6b'],y_label='Macro-F1',stack=False)
+        with st.container(horizontal=True, horizontal_alignment='distribute', vertical_alignment='center'):
+            st.subheader('Cihaz medyanı macro-F1', width='content')
+            with st.popover('Macro-F1 nasıl hesaplandı?', icon=':material/info:', key='metric-help-f1'):
+                st.markdown('**F1**, kesinlik (precision) ve yakalama oranının (recall) harmonik ortalamasıdır. '
+                            'Normal ve botnet sınıflarının F1 skorlarına eşit ağırlık verdik. '
+                            'Grafikte her model ve protokol için 9 cihazın macro-F1 medyanı var.')
+        st.bar_chart(chart,color=['#2e9f92','#254b6b'],y_label='Macro-F1',stack=False)
         st.caption('Her protokol 9 fiziksel cihazla özetlenir. Skorlar tavana yakındır; küçük sıralama farkları büyük üstünlük değildir.')
         display=summary.copy();display['median_fpr']*=100
         st.dataframe(display.rename(columns={'model':'Model','protocol':'Protokol','median_macro_f1':'Medyan F1','min_macro_f1':'En düşük F1',
                                             'median_fpr':'Medyan FPR (%)','median_botnet_recall':'Medyan saldırı yakalama'})[
                      ['Model','Protokol','Medyan F1','En düşük F1','Medyan FPR (%)','Medyan saldırı yakalama']],hide_index=True,width='stretch',
                      column_config={col:st.column_config.NumberColumn(format='%.6f') for col in ['Medyan F1','En düşük F1','Medyan FPR (%)','Medyan saldırı yakalama']})
-        d=verified_table('results/tables/device_metrics_seed42.csv',m)
         c1,c2=st.columns(2);model=c1.selectbox('Cihaz sonuçları için model',['rf','xgb','dt','lr','dummy'],format_func=lambda n:MODEL_LABELS.get(n,n.upper()))
         device=c2.selectbox('İncelenecek cihaz',list(range(1,10)),index=7,format_func=lambda n:f'{n} · {m["devices"][str(n)]}')
-        per=d[(d.model==model)&(d.device_id==device)];st.dataframe(per[['protocol','macro_f1','fpr','botnet_recall','tn','fp','fn','tp']],hide_index=True,width='stretch')
+        per = device_metrics[(device_metrics.model == model) & (device_metrics.device_id == device)]
+        by_protocol = per.set_index('protocol')
+        e1, e2 = by_protocol.loc['E1'], by_protocol.loc['E2']
+        gap = e2.macro_f1 - e1.macro_f1
+        gap_display = f'{gap:+.6f}' if round(gap, 6) else '0.000000'
+        st.markdown(f'**Seçimin özeti** · Cihaz ayrık testte macro-F1 **{e2.macro_f1:.6f}** '
+                    f'(rastgele teste göre **{gap_display}**). Yanlış alarm oranı '
+                    f'rastgele testte **%{100 * e1.fpr:.4f}**, cihaz ayrık testte **%{100 * e2.fpr:.4f}**.')
+        if st.toggle('Karşılaştırma grafiğini göster', key='show_protocol_chart'):
+            show_protocol_chart(by_protocol)
+        st.dataframe(per[['protocol', 'macro_f1', 'fpr', 'botnet_recall', 'tn', 'fp', 'fn', 'tp']],
+                     hide_index=True, width='stretch')
         st.caption('Bu ayrıntı tablosunda oranlar 0–1 aralığındadır. FP: yanlış alarm; FN: kaçırılan saldırı.')
-        rel='results/figures/median_gap_ci_seed42.png';st.image(str(checked_path(rel,m['inputs'][rel])),caption='Dokuz eşlenmiş cihazın medyan farkı ve %95 bootstrap aralığı. Sıfırı içeren aralık eşdeğerlik kanıtı değildir.',width='stretch')
+        with st.expander('Seçilen cihaz ve modelin karışıklık matrisleri'):
+            for column, (protocol, caption) in zip(st.columns(2), [('E1', 'Rastgele test'), ('E2', 'Cihaz ayrık test')]):
+                with column:
+                    st.markdown(f'**{caption} ({protocol})**')
+                    show_confusion_matrix(by_protocol.loc[protocol])
+            st.caption('Her matris kendi test kapsamındaki kayıtları sayar. Rastgele test, cihaz başına daha az kayıt içerir.')
+        st.subheader('Cihazlara göre macro-F1 farkı ve güven aralıkları')
+        st.caption('E1 rastgele bölmeyi, E2 ise cihazı eğitim dışında bırakan LODO testini gösterir.')
+        heatmap, intervals = st.columns(2)
+        rel = 'results/figures/paired_gap_heatmap_seed42.png'
+        heatmap.image(str(checked_path(rel, m['inputs'][rel])),
+                      caption='Cihaz bazında E1 − E2 farkı. Pozitif değer rastgele test skorunun daha yüksek olduğunu gösterir.',
+                      width='stretch')
+        rel = 'results/figures/median_gap_ci_seed42.png'
+        intervals.image(str(checked_path(rel, m['inputs'][rel])),
+                        caption='Dokuz eşlenmiş cihazın medyan farkı ve %95 bootstrap aralığı. Eşdeğerliği değerlendirmek ayrı bir test gerektirir.',
+                        width='stretch')
+        with intervals.popover('Güven aralığı nasıl hesaplandı?', icon=':material/info:', key='metric-help-ci'):
+            rf_stats = verified_json('results/tables/paired_statistics_seed42.json', m)['rf']
+            low, high = rf_stats['ci95_percentile']
+            trials = f"{rf_stats['bootstrap_resamples']:,}".replace(',', '.')
+            st.markdown(
+                '**Ne gösterir?** Medyan E1 − E2 farkının örnekleme belirsizliğini.\n\n'
+                '1. Her cihaz için E1 ve E2 macro-F1 skorlarının farkını aldık.\n'
+                f'2. Bu dokuz farktan geri koyarak dokuz değer çektik ve medyanı hesapladık. '
+                f'İşlemi {trials} kez tekrarladık (tohum {rf_stats["bootstrap_seed"]}).\n'
+                '3. Medyanların %2,5 ve %97,5 yüzdelik dilimlerini aralığın sınırları olarak aldık.'
+            )
+            st.caption(f'Random Forest için alt sınır {low:.6f}, üst sınır {high:.6f}. '
+                       'Aralığın sıfırı içermesi, etkinin yönü konusunda belirsizlik olduğunu gösterir.')
+        with st.expander('Tekrarlı eğitim sonuçları'):
+            repeats = verified_table('results/tables/selected_model_seed_summary.csv', m)
+            columns = {
+                'model': 'Model',
+                'seed': 'Eğitim tohumu',
+                'lodo_median_macro_f1': 'Medyan LODO macro-F1',
+                'lodo_worst_device_macro_f1': 'En düşük LODO macro-F1',
+                'median_paired_gap': 'Medyan E1 − E2 farkı',
+            }
+            table = repeats[list(columns)].rename(columns=columns)
+            table['Model'] = table['Model'].map(MODEL_LABELS)
+            st.dataframe(table, hide_index=True, width='stretch', column_config={
+                column: st.column_config.NumberColumn(format='%.6f') for column in list(columns.values())[2:]
+            })
+            st.caption('42, 52 ve 62 eğitim tohumlarında cihazlar ve veri bölmeleri sabit tutuldu.')
         st.download_button('Ana özet tablosunu indir',summary.to_csv(index=False).encode(),'protocol_summary_seed42.csv','text/csv',on_click='ignore')
     with full:
         st.subheader('Modeller aynı; test kapsamı daha geniş')
         st.write('45 kayıtlı değerlendirme, model başına toplam 6.904.827 uygun kaydı kapsar. Eğitimli modeller değişmez; yeni eğitim yapılmaz. '
                  'Tam testler kontrollü test kayıtlarını içerir, bağımsız yeni bir veri kümesi değildir.')
         fullsummary=verified_table('results/tables/e2s/model_summary.csv',m);st.dataframe(fullsummary,hide_index=True,width='stretch')
-        comp=verified_table('results/tables/e2s/device_comparison.csv',m);c=comp[(comp.device_id==8)&comp.model.isin(['rf','xgb'])]
-        st.subheader('Cihaz 8: yanlış alarmlar')
-        cols=st.columns(2)
-        for box,(_,r) in zip(cols,c.iterrows()):box.metric(MODEL_LABELS[r.model],f'{100*r.full_fpr:.4f}% FPR',f'{int(r.full_fp)} yanlış alarm',delta_color='off')
+        rel = 'results/figures/e2s/false_positive_rates.png'
+        st.image(str(checked_path(rel, m['inputs'][rel])),
+                 caption='RF ve XGBoost için cihaz bazında kontrollü ve tam test yanlış alarm oranları.',
+                 width='stretch')
         st.caption('Test sınıf oranları ve sınıf içi bileşim değişir. Bu karşılaştırma gerçek ağ yaygınlığı veya tek başına nedensel bir etki göstermez.')
     with exploratory:
         st.subheader('Sınırlı pilotlar');st.info('Bu analizler ana sonuçlar görüldükten sonra yapıldı. Ana hipotezlerin yerine geçmez.')

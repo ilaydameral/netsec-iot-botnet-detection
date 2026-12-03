@@ -27,9 +27,11 @@ def main():
     paths=['data/manifests/e0-audit.json','results/tables/selected_models_seed42.json',
            'results/tables/protocol_summary_seed42.csv','results/tables/device_metrics_seed42.csv',
            'results/tables/paired_statistics_seed42.json','results/tables/ranking_seed42.json',
+           'results/tables/selected_model_seed_summary.csv',
            'results/tables/e2s/model_summary.csv','results/tables/e2s/device_comparison.csv',
            'results/tables/selector-guard/comparison.csv','results/tables/selector-pilot/comparison.csv',
            'results/figures/device_macro_f1_seed42.png','results/figures/median_gap_ci_seed42.png',
+           'results/figures/paired_gap_heatmap_seed42.png','results/figures/e2s/false_positive_rates.png',
            'results/figures/rf_lodo_confusion_seed42.png','results/figures/xgb_lodo_confusion_seed42.png',
            'app/assets/example.csv','app/assets/example_provenance.json']
     models={};packages=None

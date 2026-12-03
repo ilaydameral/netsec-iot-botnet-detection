@@ -18,6 +18,9 @@ st.markdown('''<style>
 .hero .eyebrow {color:#79ded2;}
 [data-testid="stMetric"] {background:white;border:1px solid #dfe7ed;border-radius:12px;padding:1rem 1.2rem;}
 .smallnote {font-size:.86rem;color:#536877;line-height:1.6;}
+[class*="st-key-metric-help-"] button {color:#12666a;border-color:#b9d8da;background-color:#f0f8f8;}
+[class*="st-key-metric-help-"] button:hover {background-color:#e3f1f1;}
+[class*="st-key-metric-help-"] button p {font-weight:650;}
 </style>''',unsafe_allow_html=True)
 try:
     m=manifest();verify_inputs(m)
