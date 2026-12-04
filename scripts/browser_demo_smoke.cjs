@@ -49,8 +49,13 @@ const bytesHash=b=>crypto.createHash('sha256').update(b).digest('hex');
   }
   try{
     await route('/',/daha önce görmediği bir IoT cihazında/);await screen('overview-desktop.png');checks.push('overview');
-    await page.getByRole('button',{name:'Örnek kayıtlarla tahmin yap'}).click();
+    await page.getByRole('button',{name:'Tek kayıt dene'}).click();
     await page.getByRole('heading',{name:'Toplu tahmin',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Tahmini çalıştır',exact:true}).click();
+    await page.getByRole('heading',{name:'Tahmin sonucu · Kayıt 1',exact:true}).waitFor();
+    await page.getByRole('switch',{name:'Gerçek etiketi göster'}).press('Space');
+    await page.getByText(/Gerçek etiket Normal/).waitFor();checks.push('single-example-inference');
+    await page.getByText('Örnek kayıtlar',{exact:true}).click();
     await page.getByText(/Şema doğrulandı/).waitFor();await screen('prediction-ready.png');
     await page.getByRole('button',{name:'Tahminleri üret',exact:true}).click();
     await page.getByRole('heading',{name:'Tahmin sonuçları',exact:true}).waitFor();

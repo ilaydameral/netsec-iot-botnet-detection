@@ -8,6 +8,9 @@ from src.netsec.demonstrator import (ROOT,MAX_ROWS,MODEL_LABELS,DemoError,manife
                                     checked_path,device_table,model_metadata,example_bytes,parse_csv,predict_frame)
 
 
+SINGLE_EXAMPLE_MODE = 'Tek kayıt deneyi'
+
+
 def label(text):
     st.markdown(f'<div class="eyebrow">{text}</div>',unsafe_allow_html=True)
 
@@ -33,8 +36,9 @@ def overview():
         </div>''')
         with st.container(horizontal=True, gap='small'):
             open_case = st.button('Cihaz 8’i incele', type='primary', icon=':material/arrow_forward:')
-            try_example = st.button('Örnek kayıtlarla tahmin yap', icon=':material/play_arrow:')
+            try_example = st.button('Tek kayıt dene', icon=':material/play_arrow:')
         if try_example:
+            st.session_state['input_mode'] = SINGLE_EXAMPLE_MODE
             st.switch_page('pages/detect.py')
 
     st.html('''<section class="overview-methods" aria-labelledby="overview-method-title">
@@ -101,21 +105,65 @@ def data_explorer():
         st.write('Örnek CSV yalnızca 115 özellik içerir. Kaynak kimlikleri ve gerçek sınıflar ayrı köken kaydında tutulur; modele girdi olmaz.')
 
 
+def show_example_decision(prediction, example_number, actual_label):
+    is_botnet = prediction['prediction'] == 1
+    predicted_label = 'Botnet' if is_botnet else 'Normal'
+    score = float(prediction['probability_botnet'])
+    threshold = float(prediction['threshold'])
+    score_text = f'{score:.6f}'
+    if round(score, 6) == threshold and score != threshold:
+        score_text = str(score)
+    score_text = score_text.replace('.', ',')
+    threshold_text = str(threshold).replace('.', ',')
+
+    with st.container(border=True, key='example-decision'):
+        st.subheader(f'Tahmin sonucu · Kayıt {example_number}')
+        c1, c2, c3 = st.columns(3)
+        c1.metric('Botnet skoru', score_text)
+        c2.metric('Karar eşiği', threshold_text)
+        c3.metric('Modelin tahmini', predicted_label)
+        with st.expander('Karar nasıl oluştu?'):
+            comparison = '≥' if is_botnet else '<'
+            st.markdown(f'**{score_text} {comparison} {threshold_text} → {predicted_label}**')
+            st.write('Botnet skoru eşiğe eşit veya eşik üzerindeyse Botnet, altında kalıyorsa Normal sınıfı seçilir.')
+        if st.toggle('Gerçek etiketi göster', key='show_single_example_label'):
+            actual_class = 'Botnet' if actual_label == 1 else 'Normal'
+            message = f'Gerçek etiket **{actual_class}**. '
+            if prediction['prediction'] == actual_label:
+                st.success(message + 'Tahmin veri kümesi etiketiyle eşleşti.')
+            else:
+                st.warning(message + 'Tahmin veri kümesi etiketinden farklı.')
+
+
 def detection():
     label('KAYITLI MODELLE ÇALIŞ');st.title('Toplu tahmin');m=manifest()
     st.write('115 N-BaIoT özelliğinden normal / botnet tahmini üretin. Dosya yapısı doğrulandıktan sonra kayıtlı model çalışır.')
     c1,c2=st.columns([1,1]);key=c1.selectbox('Model',['rf','xgb'],format_func=MODEL_LABELS.get,key='prediction_model')
-    mode=c2.radio('Girdi kaynağı',['Örnek kayıtlar','CSV yükle'],horizontal=True,key='input_mode')
+    mode = c2.radio('Girdi kaynağı', ['Örnek kayıtlar', SINGLE_EXAMPLE_MODE, 'CSV yükle'],
+                    horizontal=True, key='input_mode')
     source=model_metadata(key,m)
     st.caption(f'{MODEL_LABELS[key]} · Eğitim cihazları 2–9 · Eğitim dışında cihaz 1 · Karar eşiği 0,5')
-    if mode=='Örnek kayıtlar':
-        raw=example_bytes(m);st.info('32 örnek: cihaz 1’den 16 normal ve 16 botnet kaydı. Bu küçük örnek bir başarı ölçümü değildir.')
+    sample = example_bytes(m)
+    example_number = None
+    if mode == SINGLE_EXAMPLE_MODE:
+        records = verified_json('app/assets/example_provenance.json', m)['records']
+        lines = sample.splitlines(keepends=True)
+        if not records or len(lines) != len(records) + 1:
+            st.error('Örnek kayıtların etiket listesi kaynak CSV ile eşleşmiyor.')
+            st.stop()
+        example_number = st.selectbox('Örnek kayıt', list(range(1, len(records) + 1)),
+                                      format_func=lambda number: f'Kayıt {number}', key='single_example_row')
+        st.caption('Seçilen N-BaIoT kaydının 115 özelliğiyle bir tahmin çalıştırın. Gerçek etiketi tahminden sonra açabilirsiniz.')
+        raw = lines[0] + lines[example_number]
+    elif mode == 'Örnek kayıtlar':
+        raw = sample
+        st.info('32 örnek: cihaz 1’den 16 normal ve 16 botnet kaydı. Bu küçük örnek bir başarı ölçümü değildir.')
     else:
         upload=st.file_uploader('Özellik CSV dosyası',type=['csv'],help='UTF-8, virgülle ayrılmış, yalnızca 115 özellik sütunu. En fazla 20 MB / 10.000 satır.')
         raw=upload.getvalue() if upload is not None else None
-    st.download_button('Örnek CSV indir',example_bytes(m),'nbaiot_example_32.csv','text/csv',icon=':material/download:',key='sample_download',on_click='ignore')
+    st.download_button('Örnek CSV indir',sample,'nbaiot_example_32.csv','text/csv',icon=':material/download:',key='sample_download',on_click='ignore')
     fingerprint=hashlib.sha256(raw).hexdigest() if raw is not None else None
-    token=(key,fingerprint)
+    token = (key, mode, example_number, fingerprint)
     if st.session_state.get('prediction_token')!=token:
         st.session_state.pop('prediction_result',None);st.session_state.pop('prediction_receipt',None)
         st.session_state['prediction_token']=token
@@ -129,26 +177,33 @@ def detection():
                 st.dataframe(parsed.frame.head(10),hide_index=True,width='stretch')
         except DemoError as exc:st.error(str(exc))
     else:st.info('Başlamak için bir CSV dosyası seçin veya örnek kayıtları kullanın.')
-    if st.button('Tahminleri üret',type='primary',disabled=parsed is None,icon=':material/play_arrow:'):
+    run_label = 'Tahmini çalıştır' if example_number is not None else 'Tahminleri üret'
+    if st.button(run_label,type='primary',disabled=parsed is None,icon=':material/play_arrow:'):
         try:
             with st.spinner('Kayıtlı model çalışıyor…'):
                 result,receipt=predict_frame(parsed.frame,key,m,parsed.input_sha256)
+            if example_number is not None:
+                receipt['example_row_number'] = example_number
             st.session_state['prediction_result']=result;st.session_state['prediction_receipt']=receipt
         except DemoError as exc:st.error(str(exc))
     result=st.session_state.get('prediction_result')
     if result is not None:
-        receipt=st.session_state['prediction_receipt'];st.subheader('Tahmin sonuçları')
-        c1,c2,c3=st.columns(3);c1.metric('Toplam kayıt',len(result));c2.metric('Normal tahmini',int((result.prediction==0).sum()));c3.metric('Botnet tahmini',int((result.prediction==1).sum()))
-        view=result[['row_number','predicted_class','probability_botnet']].rename(columns={'row_number':'Satır','predicted_class':'Tahmin','probability_botnet':'Botnet model çıktısı'})
-        if mode == 'Örnek kayıtlar' and st.checkbox('Örnek kayıtların gerçek etiketlerini göster', key='show_example_labels'):
-            records = verified_json('app/assets/example_provenance.json', m)['records']
-            labels = pd.Series([row['binary_label'] for row in records], index=range(1, len(records) + 1))
-            actual = result['row_number'].map(labels)
-            view.insert(1, 'Veri kümesi etiketi', actual.map({0: 'benign', 1: 'botnet'}))
-            matches = int(actual.eq(result['prediction']).sum())
-            st.caption(f'{len(result)} örneğin {matches} tanesinde tahmin veri kümesi etiketiyle eşleşti. '
-                       'Bu sayı yalnızca seçilen örnekleri gösterir.')
-        st.dataframe(view,hide_index=True,width='stretch',column_config={'Botnet model çıktısı':st.column_config.NumberColumn(format='%.6f')})
+        receipt = st.session_state['prediction_receipt']
+        if example_number is not None:
+            show_example_decision(result.iloc[0], example_number, records[example_number - 1]['binary_label'])
+        else:
+            st.subheader('Tahmin sonuçları')
+            c1,c2,c3=st.columns(3);c1.metric('Toplam kayıt',len(result));c2.metric('Normal tahmini',int((result.prediction==0).sum()));c3.metric('Botnet tahmini',int((result.prediction==1).sum()))
+            view=result[['row_number','predicted_class','probability_botnet']].rename(columns={'row_number':'Satır','predicted_class':'Tahmin','probability_botnet':'Botnet model çıktısı'})
+            if mode == 'Örnek kayıtlar' and st.checkbox('Örnek kayıtların gerçek etiketlerini göster', key='show_example_labels'):
+                records = verified_json('app/assets/example_provenance.json', m)['records']
+                labels = pd.Series([row['binary_label'] for row in records], index=range(1, len(records) + 1))
+                actual = result['row_number'].map(labels)
+                view.insert(1, 'Veri kümesi etiketi', actual.map({0: 'benign', 1: 'botnet'}))
+                matches = int(actual.eq(result['prediction']).sum())
+                st.caption(f'{len(result)} örneğin {matches} tanesinde tahmin veri kümesi etiketiyle eşleşti. '
+                           'Bu sayı yalnızca seçilen örnekleri gösterir.')
+            st.dataframe(view,hide_index=True,width='stretch',column_config={'Botnet model çıktısı':st.column_config.NumberColumn(format='%.6f')})
         st.caption(f'Çıktı kaynağı: {receipt["run_id"]} · Model doğrulaması: {receipt["model_sha256"][:12]}…')
         left,right=st.columns(2)
         left.download_button('Tahmin CSV indir',result.to_csv(index=False).encode('utf-8'),'netsec_predictions.csv','text/csv',type='primary',on_click='ignore')

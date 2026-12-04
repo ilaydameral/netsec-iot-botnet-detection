@@ -26,6 +26,8 @@ uv pip sync --python .venv-app/bin/python app/requirements.lock --require-hashes
 
 ## Walkthrough
 
+Start with **Tek kayıt dene** on the overview. Choose a bundled record and a model, then select **Tahmini çalıştır**. The app runs the selected row through the saved model and shows its botnet score, fixed threshold and predicted class. Open **Karar nasıl oluştu?** for the threshold comparison, then use **Gerçek etiketi göster** to compare the prediction with the dataset label.
+
 1. Open **Toplu tahmin**, keep **Örnek kayıtlar** and click **Tahminleri üret**.
 2. Turn on **Örnek kayıtların gerçek etiketlerini göster** to compare predictions with the known labels for the bundled rows. The prediction CSV and provenance receipt can be downloaded from the same page.
 3. Switch to XGBoost and rerun; the prior result is cleared when model/input changes.

@@ -1,10 +1,12 @@
 """Exercise actual Streamlit pages, file uploads, downloads and stale-output clearing."""
 import json
+from hashlib import sha256
 
 import pytest
 streamlit=pytest.importorskip('streamlit')
 from streamlit.testing.v1 import AppTest
-from src.netsec.demonstrator import ROOT,manifest,example_bytes,verified_table,verified_json,device_table
+from src.netsec.demonstrator import (ROOT,manifest,example_bytes,verified_table,verified_json,device_table,
+                                    parse_csv,predict_frame)
 import pandas as pd
 import pyarrow as pa
 
@@ -72,6 +74,40 @@ def test_example_labels_are_aligned_for_both_models_and_hidden_for_uploads():
     assert not at.exception
     assert not at.checkbox
     assert all('Veri kümesi etiketi' not in d.value for d in at.dataframe)
+
+
+def test_single_example_prediction_uses_only_the_selected_record():
+    at = app().switch_page('pages/detect.py').run()
+    at.radio(key='input_mode').set_value('Tek kayıt deneyi').run()
+    m = manifest()
+    sample = example_bytes(m)
+    parsed = parse_csv(sample, m['schema']['features'])
+    lines = sample.splitlines(keepends=True)
+
+    for model, number, actual_class, comparison in [('rf', 1, 'Normal', '<'), ('xgb', 17, 'Botnet', '≥')]:
+        at.selectbox(key='prediction_model').set_value(model)
+        at.selectbox(key='single_example_row').set_value(number).run()
+        assert result_missing(at)
+        next(b for b in at.button if b.label == 'Tahmini çalıştır').click().run()
+        assert not at.exception
+        result = at.session_state['prediction_result']
+        receipt = at.session_state['prediction_receipt']
+        expected, _ = predict_frame(parsed.frame, model, m)
+        assert len(result) == 1
+        assert result.iloc[0]['probability_botnet'] == pytest.approx(expected.iloc[number - 1]['probability_botnet'])
+        assert receipt['example_row_number'] == number
+        assert receipt['input_sha256'] == sha256(lines[0] + lines[number]).hexdigest()
+        assert {metric.label: metric.value for metric in at.metric}['Modelin tahmini'] == actual_class
+        decision = next(e for e in at.expander if e.label == 'Karar nasıl oluştu?')
+        assert f'{comparison} 0,5 → {actual_class}' in decision.markdown[0].value
+        assert not any('Gerçek etiket' in notice.value for notice in at.success)
+        at.toggle(key='show_single_example_label').set_value(True).run()
+        assert any(f'Gerçek etiket **{actual_class}**' in notice.value for notice in at.success)
+
+    at.selectbox(key='single_example_row').set_value(1).run()
+    assert result_missing(at) and not at.toggle
+    at.radio(key='input_mode').set_value('CSV yükle').run()
+    assert all(widget.key != 'single_example_row' for widget in at.selectbox)
 
 
 def test_device_eight_case_matches_each_saved_test_population():
