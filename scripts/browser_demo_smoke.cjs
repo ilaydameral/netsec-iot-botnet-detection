@@ -48,8 +48,8 @@ const bytesHash=b=>crypto.createHash('sha256').update(b).digest('hex');
     console.log('Selected '+label+': '+value);
   }
   try{
-    await route('/',/IoT trafiğini incele/);await screen('overview-desktop.png');checks.push('overview');
-    await page.getByRole('button',{name:'Toplu tahmine geç'}).click();
+    await route('/',/daha önce görmediği bir IoT cihazında/);await screen('overview-desktop.png');checks.push('overview');
+    await page.getByRole('button',{name:'Örnek kayıtlarla tahmin yap'}).click();
     await page.getByRole('heading',{name:'Toplu tahmin',exact:true}).waitFor();
     await page.getByText(/Şema doğrulandı/).waitFor();await screen('prediction-ready.png');
     await page.getByRole('button',{name:'Tahminleri üret',exact:true}).click();
@@ -166,7 +166,7 @@ const bytesHash=b=>crypto.createHash('sha256').update(b).digest('hex');
     await choose('İncelenecek model','XGBoost');await page.getByRole('heading',{name:'XGBoost',exact:true}).waitFor();
     const card=await downloaded('Model kartını indir');assert.equal(bytesHash(card),hash(path.join(root,'app/MODEL_CARD.md')));
     checks.push('xgb-model-card-and-card-download');
-    await page.setViewportSize({width:390,height:844});await route('/',/IoT trafiğini incele/);await screen('overview-mobile.png');
+    await page.setViewportSize({width:390,height:844});await route('/',/daha önce görmediği bir IoT cihazında/);await screen('overview-mobile.png');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2));
     await route('/detect','Toplu tahmin');await screen('prediction-mobile.png');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2));checks.push('mobile-no-page-overflow');

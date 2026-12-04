@@ -6,7 +6,7 @@ const crypto=require('node:crypto');
 const {chromium}=require(process.env.NETSEC_PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..');
 const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-const pages=[['overview','/',/IoT trafiğini incele/],['data','/data','Veri keşfi'],['detect','/detect','Toplu tahmin'],
+const pages=[['overview','/',/daha önce görmediği bir IoT cihazında/],['data','/data','Veri keşfi'],['detect','/detect','Toplu tahmin'],
              ['results','/results','Deney sonuçları'],['model-card','/model-card','Model kartı']];
 const layouts=[{name:'desktop-expanded',width:1440,height:1000,sidebar:'expanded'},
                {name:'desktop-collapsed',width:1440,height:1000,sidebar:'collapsed'},

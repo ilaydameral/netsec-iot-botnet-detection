@@ -66,7 +66,7 @@ def main():
     if core!=m['inference_packages']:raise ValueError('Original scientific environment versions changed')
     verify_originals();verify_inputs(m)
     paths=list((ROOT/'app').glob('*.py'))+list((ROOT/'app/pages').glob('*.py'))
-    paths+=[ROOT/p for p in ['app/artifacts.json','app/MODEL_CARD.md','app/README.md','app/launch.command',
+    paths+=[ROOT/p for p in ['app/artifacts.json','app/MODEL_CARD.md','app/README.md','app/overview.css','app/launch.command',
                            'app/requirements.in','app/core-requirements.txt','app/requirements.lock','.streamlit/config.toml',
                            'src/netsec/demonstrator.py','scripts/build_demo_assets.py','scripts/reproduce_main_table.py',
                            'scripts/browser_demo_smoke.cjs','scripts/browser_layout_check.cjs','scripts/verify_demo.py','tests/test_demonstrator.py','tests/test_demo_ui.py']]

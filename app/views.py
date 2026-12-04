@@ -13,29 +13,73 @@ def label(text):
 
 
 def overview():
-    st.markdown('''<div class="hero"><div class="eyebrow">NETWORK SECURITY · RESEARCH DEMONSTRATOR</div>
-    <h1>IoT trafiğini incele.<br>Sonuçların sınırlarını gör.</h1>
-    <p>Hazır modellerle N-BaIoT özelliklerinden toplu tahmin yapın; rastgele ve cihaz ayrık değerlendirmeleri aynı yerde karşılaştırın.</p></div>''',unsafe_allow_html=True)
-    a,b,c=st.columns(3);a.metric('Fiziksel cihaz','9');b.metric('Sayısal özellik','115');c.metric('Kontrollü kayıt','481.047')
-    st.write('')
-    left,right=st.columns([1.35,1],gap='large')
-    with left:
-        st.subheader('Örnekten başlayın')
-        st.write('32 gerçek N-BaIoT örneğini inceleyin veya aynı 115 özellik sütununu taşıyan kendi CSV dosyanızı yükleyin.')
-        if st.button('Toplu tahmine geç',type='primary',icon=':material/arrow_forward:'):
+    m = manifest()
+    devices = device_table(m)
+    summary = verified_table('results/tables/protocol_summary_seed42.csv', m)
+    benchmark_size = f'{devices.benchmark_rows.sum():,}'.replace(',', '.')
+    st.html(ROOT / 'app' / 'overview.css')
+
+    with st.container(key='overview-hero'):
+        st.html(f'''<div class="overview-intro">
+            <p class="eyebrow">N-BAIoT · IoT BOTNET TESPİTİ</p>
+            <h1>Model, daha önce görmediği bir IoT cihazında nasıl performans gösteriyor?</h1>
+            <p class="overview-lead">Aynı veri kümesinde rastgele kayıt bölmesi ve bir cihazı tamamen
+            eğitim dışında bırakan LODO testini karşılaştırın.</p>
+            <dl class="overview-stats">
+                <div><dt>Fiziksel cihaz</dt><dd>{len(devices)}</dd></div>
+                <div><dt>Kontrollü kayıt</dt><dd>{benchmark_size}</dd></div>
+                <div><dt>Model</dt><dd>{summary.model.nunique()}</dd></div>
+            </dl>
+        </div>''')
+        with st.container(horizontal=True, gap='small'):
+            open_case = st.button('Cihaz 8’i incele', type='primary', icon=':material/arrow_forward:')
+            try_example = st.button('Örnek kayıtlarla tahmin yap', icon=':material/play_arrow:')
+        if try_example:
             st.switch_page('pages/detect.py')
-        st.caption('Örnek dosya, modellerin eğitiminde kullanılmayan cihaz 1 kayıtlarından seçildi.')
-    with right:
-        with st.container(border=True):
-            st.markdown('**Bu demo neyi gösteriyor?**')
-            st.write('• Kayıtlı RF ve XGBoost modelleriyle tahmin\n\n• Cihazlara göre hata ve başarı ölçüleri\n\n• Veri şeması, model kaynağı ve sınırlılıklar')
-            if st.button('Cihaz 8 sonuçlarına geç',icon=':material/arrow_forward:'):
-                st.switch_page('pages/results.py')
-    st.divider();st.subheader('Yüksek skor, tek başına yeterli değil')
-    st.write('Ana karşılaştırma model skorlarının yanında yanlış alarmları, kaçırılan saldırıları ve cihazlar arasındaki farklılıkları da gösterir. '
-             'Tam test kapsamına geçildiğinde bazı model sıralamaları değişir; bu farklar küçük olduğundan genel üstünlük olarak yorumlanmaz.')
-    st.info('Bu bir araştırma demosudur. Canlı ağ trafiği izlemez, paket yakalamaz ve otomatik engelleme yapmaz. '
-            'N-BaIoT laboratuvar verisi üzerindeki sonuçlar gerçek ağlarda aynı başarıyı garanti etmez.')
+
+    st.html('''<section class="overview-methods" aria-labelledby="overview-method-title">
+        <h2 id="overview-method-title">Eğitim ve test nasıl ayrıldı?</h2>
+        <div class="overview-method-grid">
+            <article class="overview-method">
+                <h3>Rastgele bölme <small>E1</small></h3>
+                <p>Aynı cihazın farklı kayıtları eğitim ve test tarafında yer alabilir.</p>
+                <div class="overview-split overview-split-random" aria-hidden="true"><span></span><span></span></div>
+                <div class="overview-split-labels"><span>%80 eğitim</span><span>%20 test</span></div>
+            </article>
+            <article class="overview-method">
+                <h3>Cihaz ayrık test (LODO) <small>E2</small></h3>
+                <p>Her turda bir cihazın tüm kontrollü kayıtları test için ayrılır.</p>
+                <div class="overview-split overview-split-lodo" aria-hidden="true">'''
+            + '<span></span>' * len(devices)
+            + f'''</div>
+                <div class="overview-split-labels"><span>{len(devices) - 1} cihaz eğitimde</span><span>1 cihaz testte</span></div>
+            </article>
+        </div>
+    </section>''')
+
+    case = controlled_device_eight(verified_table('results/tables/device_metrics_seed42.csv', m))
+    models = case.set_index('model').loc[list(MODEL_LABELS)]
+    benign_count = f"{models.iloc[0]['benign_n']:,}".replace(',', '.')
+    cards = ''.join(
+        f'<div><dt>{MODEL_LABELS[model]}</dt><dd>{int(row.fp)}</dd>'
+        f'<dd class="overview-case-rate">%{100 * row.fpr:.4f} yanlış alarm oranı</dd></div>'
+        for model, row in models.iterrows()
+    )
+    with st.container(key='overview-case'):
+        st.html(f'''<div class="overview-case-copy">
+            <p class="eyebrow">KONTROLLÜ LODO · CİHAZ 8</p>
+            <h2>Cihaz 8’de kaç yanlış alarm çıktı?</h2>
+            <p>Her iki model de aynı {benign_count} normal kayıtta test edildi.</p>
+            <dl class="overview-case-metrics">{cards}</dl>
+        </div>''')
+        open_matrices = st.button('Karışıklık matrislerini aç', icon=':material/arrow_forward:')
+
+    if open_case or open_matrices:
+        st.session_state['device_eight_coverage'] = 'Kontrollü LODO'
+        st.session_state['device_eight_matrices_visible'] = open_matrices
+        st.switch_page('pages/results.py')
+
+    st.caption('Araştırma demosu · N-BaIoT laboratuvar kayıtları ve kayıtlı deney sonuçları.')
 
 
 def data_explorer():
@@ -135,6 +179,10 @@ def show_confusion_matrix(row, *, as_percentage=False):
     st.dataframe(styled, hide_index=True, width='stretch')
 
 
+def controlled_device_eight(device_metrics):
+    return device_metrics[(device_metrics.device_id == 8) & (device_metrics.protocol == 'E2')]
+
+
 def device_eight_case(device_metrics, full_test):
     st.subheader('Cihaz 8 · Yanlış alarm karşılaştırması')
     coverage = st.radio(
@@ -144,7 +192,7 @@ def device_eight_case(device_metrics, full_test):
         key='device_eight_coverage',
     )
     if coverage == 'Kontrollü LODO':
-        case = device_metrics[(device_metrics.device_id == 8) & (device_metrics.protocol == 'E2')]
+        case = controlled_device_eight(device_metrics)
     else:
         case = full_test[full_test.device_id == 8].rename(columns={
             'full_benign_n': 'benign_n',
@@ -194,7 +242,8 @@ def device_eight_case(device_metrics, full_test):
 def show_protocol_chart(by_protocol):
     metrics = {'Macro-F1': 'macro_f1', 'Yanlış alarm oranı (FPR)': 'fpr',
                'Botnet yakalama oranı': 'botnet_recall'}
-    label = st.selectbox('Grafik ölçütü', list(metrics), key='protocol_chart_metric')
+    label = st.segmented_control('Grafik ölçütü', list(metrics), default='Macro-F1',
+                                 required=True, key='protocol_chart_metric', wrap=True)
     metric = metrics[label]
     test_labels = ['Rastgele test (E1)', 'Cihaz ayrık test (E2)']
     values = by_protocol.loc[['E1', 'E2'], [metric, 'n']].rename(columns={metric: 'value'})

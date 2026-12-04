@@ -12,10 +12,6 @@ st.markdown('''<style>
 .block-container {max-width:1240px;padding-top:5rem;padding-bottom:3rem;}
 [data-testid="stSidebar"] {border-right:1px solid #dfe7ed;}
 .eyebrow {font-size:.76rem;letter-spacing:.14em;font-weight:750;color:#0b7c7d;margin:0 0 .7rem;}
-.hero {background:linear-gradient(120deg,#102b40,#163e50);border-radius:18px;padding:2.1rem 2.4rem;color:#f6fbff;margin-bottom:1.6rem;}
-.hero h1 {font-size:2.55rem;line-height:1.15;color:white;margin:.3rem 0 1rem;max-width:850px;}
-.hero p {font-size:1.05rem;color:#d5e7ed;max-width:850px;margin:0;}
-.hero .eyebrow {color:#79ded2;}
 [data-testid="stMetric"] {background:white;border:1px solid #dfe7ed;border-radius:12px;padding:1rem 1.2rem;}
 .smallnote {font-size:.86rem;color:#536877;line-height:1.6;}
 [class*="st-key-metric-help-"] button {color:#12666a;border-color:#b9d8da;background-color:#f0f8f8;}

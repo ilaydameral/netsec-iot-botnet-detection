@@ -158,7 +158,7 @@ def test_protocol_chart_follows_metric_model_and_device():
     at = app().switch_page('pages/results.py').run()
     saved = verified_table('results/tables/device_metrics_seed42.csv')
     toggle = at.toggle(key='show_protocol_chart')
-    assert all(widget.key != 'protocol_chart_metric' for widget in at.selectbox)
+    assert all(widget.key != 'protocol_chart_metric' for widget in at.segmented_control)
     toggle.set_value(True).run()
     for model, device, label, field, value_format in [
         ('rf', 8, 'Macro-F1', 'macro_f1', '.6f'),
@@ -169,7 +169,7 @@ def test_protocol_chart_follows_metric_model_and_device():
     ]:
         at.selectbox[0].set_value(model)
         at.selectbox[1].set_value(device)
-        at.selectbox(key='protocol_chart_metric').set_value(label).run()
+        at.segmented_control(key='protocol_chart_metric').set_value(label).run()
         assert not at.exception
         desc = f'{label} · Rastgele test ve cihaz ayrık test'
         chart = next(node.proto for node in at.get('vega_lite_chart')
@@ -187,7 +187,7 @@ def test_protocol_chart_follows_metric_model_and_device():
         else:
             assert ('daha yüksek' if e2 > e1 else 'daha düşük') in comment
     at.toggle(key='show_protocol_chart').set_value(False).run()
-    assert all(widget.key != 'protocol_chart_metric' for widget in at.selectbox)
+    assert all(widget.key != 'protocol_chart_metric' for widget in at.segmented_control)
     assert not any(item.value.startswith('**Grafik yorumu**') for item in at.markdown)
 
 
