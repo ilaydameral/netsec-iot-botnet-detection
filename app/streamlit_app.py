@@ -10,12 +10,12 @@ st.set_page_config(page_title='NetSec | IoT araştırma demosu',page_icon='🛡�
 st.markdown('''<style>
 /* Leave room for Streamlit's 3.75rem toolbar, including collapsed-sidebar views. */
 .block-container {max-width:1240px;padding-top:5rem;padding-bottom:3rem;}
-[data-testid="stSidebar"] {border-right:1px solid #dfe7ed;}
-.eyebrow {font-size:.76rem;letter-spacing:.14em;font-weight:750;color:#0b7c7d;margin:0 0 .7rem;}
-[data-testid="stMetric"] {background:white;border:1px solid #dfe7ed;border-radius:12px;padding:1rem 1.2rem;}
-.smallnote {font-size:.86rem;color:#536877;line-height:1.6;}
-[class*="st-key-metric-help-"] button {color:#12666a;border-color:#b9d8da;background-color:#f0f8f8;}
-[class*="st-key-metric-help-"] button:hover {background-color:#e3f1f1;}
+[data-testid="stSidebar"] {border-right:1px solid #d8e0eb;}
+.eyebrow {font-size:.76rem;letter-spacing:.14em;font-weight:750;color:#3d536f;margin:0 0 .7rem;}
+[data-testid="stMetric"] {background:white;border:1px solid #d8e0eb;border-radius:12px;padding:1rem 1.2rem;}
+.smallnote {font-size:.86rem;color:#53657c;line-height:1.6;}
+[class*="st-key-metric-help-"] button {color:#3d536f;border-color:#c7d4e4;background-color:#f0f4fa;}
+[class*="st-key-metric-help-"] button:hover {background-color:#e5edf7;}
 [class*="st-key-metric-help-"] button p {font-weight:650;}
 </style>''',unsafe_allow_html=True)
 try:

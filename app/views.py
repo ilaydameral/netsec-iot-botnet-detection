@@ -10,6 +10,7 @@ from src.netsec.demonstrator import (ROOT,MAX_ROWS,MODEL_LABELS,DemoError,manife
 
 SINGLE_EXAMPLE_MODE = 'Tek kayıt deneyi'
 DISAGREEMENT_EXAMPLE = 'disagreement'
+PROTOCOL_COLORS = ['#7189a6', '#3d536f']
 
 
 def label(text):
@@ -24,20 +25,22 @@ def overview():
     st.html(ROOT / 'app' / 'overview.css')
 
     with st.container(key='overview-hero'):
-        st.html(f'''<div class="overview-intro">
-            <p class="eyebrow">N-BAIoT · IoT BOTNET TESPİTİ</p>
-            <h1>Model, daha önce görmediği bir IoT cihazında nasıl performans gösteriyor?</h1>
-            <p class="overview-lead">Aynı veri kümesinde rastgele kayıt bölmesi ve bir cihazı tamamen
-            eğitim dışında bırakan LODO testini karşılaştırın.</p>
-            <dl class="overview-stats">
+        intro, stats = st.columns([3, 1], gap=None)
+        with intro.container(key='overview-copy'):
+            st.html('''<div class="overview-intro">
+                <p class="eyebrow">N-BAIoT · IoT BOTNET TESPİTİ</p>
+                <h1>Model, daha önce görmediği bir IoT cihazında nasıl performans gösteriyor?</h1>
+                <p class="overview-lead">Aynı veri kümesinde rastgele kayıt bölmesi ve bir cihazı tamamen
+                eğitim dışında bırakan LODO testini karşılaştırın.</p>
+            </div>''')
+            with st.container(horizontal=True, gap='small'):
+                open_case = st.button('Cihaz 8’i incele', type='primary', icon=':material/arrow_forward:')
+                try_example = st.button('Tek kayıt dene', icon=':material/play_arrow:')
+        stats.html(f'''<dl class="overview-stats">
                 <div><dt>Fiziksel cihaz</dt><dd>{len(devices)}</dd></div>
                 <div><dt>Kontrollü kayıt</dt><dd>{benchmark_size}</dd></div>
                 <div><dt>Model</dt><dd>{summary.model.nunique()}</dd></div>
-            </dl>
-        </div>''')
-        with st.container(horizontal=True, gap='small'):
-            open_case = st.button('Cihaz 8’i incele', type='primary', icon=':material/arrow_forward:')
-            try_example = st.button('Tek kayıt dene', icon=':material/play_arrow:')
+        </dl>''')
         if try_example:
             st.session_state['input_mode'] = SINGLE_EXAMPLE_MODE
             st.switch_page('pages/detect.py')
@@ -93,7 +96,7 @@ def data_explorer():
     st.caption('Uygun kayıtlar: cihaz/kaynak sınıfı içindeki birebir tekrarların temizlenmesinden sonraki nüfus. Ham veriler korunmuştur.')
     st.subheader('Kontrollü örneklemde normal ve botnet kayıtları')
     chart=d.set_index('device_id')[['benign','botnet']].rename(columns={'benign':'Normal','botnet':'Botnet'})
-    st.bar_chart(chart,color=['#2e9f92','#d77455'],x_label='Cihaz kimliği',y_label='Kayıt sayısı')
+    st.bar_chart(chart,color=['#516f95','#a77951'],x_label='Cihaz kimliği',y_label='Kayıt sayısı')
     device=st.selectbox('Cihaz ayrıntısı',d.device_id.tolist(),format_func=lambda n:f'{n} · {m["devices"][str(n)]}')
     row=d[d.device_id==device].iloc[0];c1,c2,c3=st.columns(3)
     c1.metric('Kontrollü normal',f'{row.benign:,}');c2.metric('Kontrollü botnet',f'{row.botnet:,}');c3.metric('Tüm uygun kayıtlar',f'{row.eligible_rows:,}')
@@ -281,8 +284,8 @@ def show_confusion_matrix(row, *, as_percentage=False):
         totals = counts.sum(axis=1)
         matrix[prediction_columns] = counts.div(totals.where(totals.ne(0)), axis=0)
     colors = pd.DataFrame(
-        [['background-color: #e5eff8', 'background-color: #ffeadc'],
-         ['background-color: #ffeadc', 'background-color: #e5eff8']],
+        [['background-color: #e9eff7', 'background-color: #f7e6d5'],
+         ['background-color: #f7e6d5', 'background-color: #e9eff7']],
         columns=prediction_columns,
     )
     styled = matrix.style.apply(lambda _: colors, axis=None)
@@ -367,7 +370,7 @@ def show_protocol_chart(by_protocol):
     chart = alt.Chart(values).mark_bar(size=52).encode(
         x=alt.X('test:N', title=None, sort=test_labels, axis=alt.Axis(labelAngle=0)),
         y=alt.Y('value:Q', title=label, scale=scale, axis=alt.Axis(format='.2%' if is_rate else '.2f')),
-        color=alt.Color('test:N', scale=alt.Scale(domain=test_labels, range=['#2e9f92', '#254b6b']), legend=None),
+        color=alt.Color('test:N', scale=alt.Scale(domain=test_labels, range=PROTOCOL_COLORS), legend=None),
         tooltip=[alt.Tooltip('test:N', title='Test'), alt.Tooltip('value:Q', title=label, format=value_format),
                  alt.Tooltip('n:Q', title='Test kaydı', format=',d')],
     ).properties(height=230, description=f'{label} · Rastgele test ve cihaz ayrık test')
@@ -401,7 +404,7 @@ def results():
                 st.markdown('**F1**, kesinlik (precision) ve yakalama oranının (recall) harmonik ortalamasıdır. '
                             'Normal ve botnet sınıflarının F1 skorlarına eşit ağırlık verdik. '
                             'Grafikte her model ve protokol için 9 cihazın macro-F1 medyanı var.')
-        st.bar_chart(chart,color=['#2e9f92','#254b6b'],y_label='Macro-F1',stack=False)
+        st.bar_chart(chart,color=PROTOCOL_COLORS,y_label='Macro-F1',stack=False)
         st.caption('Her protokol 9 fiziksel cihazla özetlenir. Skorlar tavana yakındır; küçük sıralama farkları büyük üstünlük değildir.')
         scores = device_metrics[device_metrics.model != 'dummy'].pivot(
             index=['model', 'device_id'], columns='protocol', values='macro_f1'
