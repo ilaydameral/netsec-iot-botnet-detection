@@ -22,7 +22,7 @@ uv pip sync --python .venv-app/bin/python app/requirements.lock --require-hashes
 .venv-app/bin/python -m streamlit run app/streamlit_app.py
 ```
 
-`app/core-requirements.txt` is exported from the scientific lock. `app/requirements.lock` adds Streamlit while retaining exact scientific versions. The GitHub demo includes the example and two frozen fold-1 RF/XGBoost models. Setups missing a file listed in `app/artifacts.json` must restore it before starting. The research workspace can rebuild the example and manifest by running `.venv-app/bin/python -m scripts.build_demo_assets` with the original processed data and saved models available.
+`app/core-requirements.txt` is exported from the scientific lock. `app/requirements.lock` adds Streamlit while retaining exact scientific versions. The GitHub demo includes the examples and two frozen fold-1 RF/XGBoost models. Setups missing a file listed in `app/artifacts.json` must restore it before starting. The research workspace can rebuild the examples and manifest by running `.venv-app/bin/python -m scripts.build_demo_assets` with the original processed data, saved models and archived Device 1 predictions available.
 
 ## Walkthrough
 
