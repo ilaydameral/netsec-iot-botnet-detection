@@ -403,6 +403,17 @@ def results():
                             'Grafikte her model ve protokol için 9 cihazın macro-F1 medyanı var.')
         st.bar_chart(chart,color=['#2e9f92','#254b6b'],y_label='Macro-F1',stack=False)
         st.caption('Her protokol 9 fiziksel cihazla özetlenir. Skorlar tavana yakındır; küçük sıralama farkları büyük üstünlük değildir.')
+        scores = device_metrics[device_metrics.model != 'dummy'].pivot(
+            index=['model', 'device_id'], columns='protocol', values='macro_f1'
+        )
+        drops = scores['E1'] - scores['E2']
+        worst_model, worst_device = drops.idxmax()
+        worst_model_name = MODEL_LABELS.get(worst_model, worst_model.upper())
+        drop_text = f'{drops.max():.6f}'.replace('.', ',')
+        st.markdown(
+            f'Öğrenen modellerde en büyük macro-F1 düşüşü (E1 − E2) **{drop_text}** '
+            f'({worst_model_name}, Cihaz {worst_device}). Önceden belirlenen pratik önem eşiği **0,10**.'
+        )
         display=summary.copy();display['median_fpr']*=100
         st.dataframe(display.rename(columns={'model':'Model','protocol':'Protokol','median_macro_f1':'Medyan F1','min_macro_f1':'En düşük F1',
                                             'median_fpr':'Medyan FPR (%)','median_botnet_recall':'Medyan saldırı yakalama'})[
