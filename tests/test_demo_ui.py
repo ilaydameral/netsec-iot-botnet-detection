@@ -110,6 +110,35 @@ def test_single_example_prediction_uses_only_the_selected_record():
     assert all(widget.key != 'single_example_row' for widget in at.selectbox)
 
 
+def test_same_record_comparison_matches_both_saved_predictions():
+    at = app().switch_page('pages/detect.py').run()
+    at.radio(key='input_mode').set_value('Tek kayıt deneyi').run()
+    at.selectbox(key='single_example_row').set_value('disagreement').run()
+    assert result_missing(at)
+    next(b for b in at.button if b.label == 'İki modeli karşılaştır').click().run()
+    assert not at.exception
+    result = at.session_state['prediction_result'].set_index('model')
+    receipt = at.session_state['prediction_receipt']
+    provenance = verified_json('app/assets/comparison_example_provenance.json')
+    raw = (ROOT / receipt['example_asset']).read_bytes()
+    row_id = provenance['record']['row_id']
+    for model, expected_label in [('rf', 0), ('xgb', 1)]:
+        run = verified_json(manifest()['models'][model]['metadata'])
+        archived = pd.read_parquet(ROOT / run['predictions']).set_index('row_id').loc[row_id]
+        assert archived['binary_label'] == provenance['record']['binary_label'] == 1
+        assert result.at[model, 'prediction'] == archived['prediction'] == expected_label
+        assert result.at[model, 'probability_botnet'] == pytest.approx(archived['probability_botnet'], abs=1e-12)
+        assert receipt['models'][model]['input_sha256'] == sha256(raw).hexdigest() == receipt['input_sha256']
+    assert [metric.value for metric in at.metric] == ['Normal', 'Botnet']
+    assert not any('Gerçek etiket ·' in item.value for item in at.markdown)
+    at.toggle(key='show_comparison_label').set_value(True).run()
+    assert any('Gerçek etiket · Botnet' in item.value for item in at.markdown)
+    assert any('botnet kaydını kaçırdı' in item.value for item in at.warning)
+    assert any('gerçek etiketle eşleşti' in item.value for item in at.success)
+    at.selectbox(key='single_example_row').set_value(1).run()
+    assert result_missing(at)
+
+
 def test_device_eight_case_matches_each_saved_test_population():
     at = app().switch_page('pages/results.py').run()
     primary = verified_table('results/tables/device_metrics_seed42.csv')

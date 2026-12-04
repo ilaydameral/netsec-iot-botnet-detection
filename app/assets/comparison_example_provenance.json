@@ -1,0 +1,25 @@
+{
+  "dataset": "N-BaIoT",
+  "license": "CC BY 4.0",
+  "source_url": "https://archive.ics.uci.edu/dataset/442/detection+of+iot+botnet+attacks+n+baiot",
+  "citation": "Y. Meidan et al., N-BaIoT\u2014Network-Based Detection of IoT Botnet Attacks Using Deep Autoencoders, IEEE Pervasive Computing 17(3), 2018, 12\u201322. DOI 10.1109/MPRV.2018.03367731.",
+  "source_feature_file": "data/processed/benchmark-device-01.parquet",
+  "source_sha256": "a47bd5c225fabd038886e5cb53e45c2ed6561bd8feb9aa0319559138f90d0532",
+  "selection": "Post-hoc illustrative Device 1 record missed by Random Forest and detected by XGBoost. Ties resolved by smallest row ID.",
+  "prediction_runs": {
+    "rf": {
+      "run_id": "CONFIRMATORY-E2-d1-rf-s42",
+      "predictions_sha256": "cf4c4884240caefeb431ab9ff37c6b81b347c4dc6b0fb09a4120803bb0744aca"
+    },
+    "xgb": {
+      "run_id": "CONFIRMATORY-E2-d1-xgb-s42",
+      "predictions_sha256": "e63b50b8bfd509d2ee0da3ddff8b6d9929c6e6182c988cd07fac4448d951c043"
+    }
+  },
+  "record": {
+    "row_id": "1:gafgyt/tcp:deb5e28f12424c4b8b5fd62706b7609bdaacf38a380b5eb3aa01e292f00af7c1:69248",
+    "device_id": 1,
+    "source_class": "gafgyt/tcp",
+    "binary_label": 1
+  }
+}
