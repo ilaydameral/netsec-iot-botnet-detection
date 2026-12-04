@@ -219,6 +219,16 @@ def test_archived_figures_and_repeated_runs_are_displayed():
     assert shown['Medyan E1 − E2 farkı'].tolist() == repeats['median_paired_gap'].tolist()
 
 
+def test_largest_macro_f1_drop_matches_the_paper_and_saved_device_results():
+    at = app().switch_page('pages/results.py').run()
+    saved = verified_table('results/tables/device_metrics_seed42.csv')
+    scores = saved[(saved.model == 'lr') & (saved.device_id == 4)].set_index('protocol').macro_f1
+    drop = f"{scores['E1'] - scores['E2']:.6f}".replace('.', ',')
+    assert drop == '0,009701'
+    assert any(f'**{drop}** (LR, Cihaz 4). Önceden belirlenen pratik önem eşiği **0,10**.' in item.value
+               for item in at.markdown)
+
+
 def test_protocol_chart_follows_metric_model_and_device():
     at = app().switch_page('pages/results.py').run()
     saved = verified_table('results/tables/device_metrics_seed42.csv')
