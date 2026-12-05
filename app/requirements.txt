@@ -1,2 +1,3 @@
+# The lock includes the Linux dependencies used by Community Cloud.
 --require-hashes
 -r requirements.lock

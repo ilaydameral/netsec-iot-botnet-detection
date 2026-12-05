@@ -136,7 +136,13 @@ def predict_frame(frame,key,m=None,input_sha256=None):
     m=manifest() if m is None else m;r=model_metadata(key,m);info=m['models'][key]
     frame=validate_frame(frame,m['schema']['features'])
     for package,version in m['inference_packages'].items():
-        if importlib.metadata.version(package)!=version:
+        try:
+            installed_version = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            if package != 'xgboost':
+                raise
+            installed_version = importlib.metadata.version('xgboost-cpu')
+        if installed_version != version:
             raise ArtifactError('Model paket sürümleri uyuşmuyor. Uygulamanın ayrı kurulumunu kullanın.')
     path=checked_path(info['artifact'],info['sha256']);model=joblib.load(path)
     if model.n_features_in_!=115 or list(model.classes_)!=[0,1]:raise ArtifactError('Kayıtlı modelin giriş/çıktı şeması geçersiz.')
