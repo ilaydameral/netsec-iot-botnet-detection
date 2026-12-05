@@ -20,5 +20,5 @@ dataframeHeaderBackgroundColor = "#e9eff7"
 font = "sans serif"
 
 [theme.sidebar]
-backgroundColor = "#f1f4f8"
-secondaryBackgroundColor = "#e9eff7"
+backgroundColor = "#f4f2ec"
+secondaryBackgroundColor = "#ece9e0"

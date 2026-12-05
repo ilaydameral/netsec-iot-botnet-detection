@@ -10,7 +10,9 @@ st.set_page_config(page_title='NetSec | IoT araştırma demosu',page_icon='🛡�
 st.markdown('''<style>
 /* Leave room for Streamlit's 3.75rem toolbar, including collapsed-sidebar views. */
 .block-container {max-width:1240px;padding-top:5rem;padding-bottom:3rem;}
-[data-testid="stSidebar"] {border-right:1px solid #d8e0eb;}
+[data-testid="stSidebar"] {border-right:1px solid #e3dfd5;}
+[data-testid="stSidebarNavLink"][aria-current="page"] {background-color:#e6ecf3;}
+[data-testid="stSidebarNavLink"]:focus-visible {outline:2px solid #3d536f;outline-offset:-2px;}
 .eyebrow {font-size:.76rem;letter-spacing:.14em;font-weight:750;color:#3d536f;margin:0 0 .7rem;}
 [data-testid="stMetric"] {background:white;border:1px solid #d8e0eb;border-radius:12px;padding:1rem 1.2rem;}
 .smallnote {font-size:.86rem;color:#53657c;line-height:1.6;}
